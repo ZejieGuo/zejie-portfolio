@@ -1,0 +1,148 @@
+.portfolio-view {
+  position: sticky;
+  top: var(--deck-top, 0px);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.portfolio-view main { flex: 1; display: grid; align-items: center; min-width: 0; }
+.project-scroll { position: relative; pointer-events: none; }
+
+main { padding: 0 0 30px; }
+
+.about-section {
+  width: min(44rem, calc(100% - clamp(2.5rem, 10vw, 6rem)));
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5.5rem);
+}
+
+.about-section h1 {
+  margin: 0;
+  font-size: clamp(2.75rem, 7vw, 4.75rem);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+
+.about-pronunciation { margin: 1.5rem 0 0; font-size: 1.1rem; }
+.about-entries { display: grid; gap: clamp(1.25rem, 4vw, 2rem); margin: 1.75rem 0 0; }
+.about-entries dt { margin-bottom: .25rem; font-size: 1rem; font-style: italic; }
+.about-entries dd { margin: 0; font-size: clamp(1.125rem, 2.7vw, 1.55rem); font-weight: 500; line-height: 1.5; }
+.about-entries ol { margin: 0; padding-inline-start: 1.35em; }
+
+.project-section {
+  --card-width: min(84vw, 1120px, max(300px, calc((100svh - 180px) * 1.78)));
+  --card-gap: clamp(15px, 2.6vw, 38px);
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  height: calc(var(--card-width) * .5625 + 50px);
+  overflow: clip;
+  touch-action: pan-y;
+}
+
+.stage:focus-visible { outline-offset: -5px; }
+.cards {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: start;
+  gap: var(--card-gap);
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-origin: calc(var(--card-width) / 2) center;
+  transform: translate3d(calc(-.5 * var(--card-width) - var(--strip-x, 0px)), -50%, 0) scale(var(--strip-zoom, 1));
+}
+
+.project-card {
+  flex: 0 0 var(--card-width);
+  width: var(--card-width);
+}
+
+.stage:not([data-browsed]) .project-card:first-child { animation: first-card-in 940ms cubic-bezier(.15, .78, .25, 1) both; }
+.stage:not([data-browsed]) .project-card:not(:first-child) { animation: next-cards-in 350ms ease-in-out 800ms both; }
+@keyframes first-card-in { from { transform: scale(0); } }
+@keyframes next-cards-in { from { opacity: 0; } }
+
+html[data-touch-strip] .stage {
+  display: flex;
+  align-items: center;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+html[data-touch-strip] .stage::-webkit-scrollbar { display: none; }
+html[data-touch-strip] .cards {
+  position: static;
+  flex: none;
+  padding-inline: calc((100vw - var(--card-width)) / 2);
+  transform: none;
+}
+
+.media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+.media img, .media iframe { display: block; width: 100%; height: 100%; }
+.media img { object-fit: contain; }
+#illustrations-panel .card-content {
+  width: min(100%, calc(var(--card-width) * .5625 * var(--art-ratio)));
+  margin-inline: auto;
+}
+#illustrations-panel .media {
+  aspect-ratio: var(--art-ratio);
+  background: transparent;
+}
+.media iframe { position: absolute; inset: 0; border: 0; opacity: 0; pointer-events: none; }
+.media.is-playing iframe { opacity: 1; }
+
+.card-content h2 {
+  margin: 0 0 9px;
+  font-size: clamp(.875rem, 1.65vw, 1.2rem);
+  font-weight: 400;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.controls { display: flex; justify-content: center; margin: 6px auto 0; }
+.progress { display: flex; align-items: center; }
+.progress button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 37px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.progress button::after {
+  content: '';
+  width: 1px;
+  height: 13px;
+  border-radius: 2px;
+  background: #a09aab;
+  transform: scaleY(calc(1 + var(--proximity, 0) * .75));
+  transition: background-color 160ms ease;
+}
+.progress button:hover::after { background: var(--accent); }
+.progress button[aria-current]::after { background: var(--accent); }
+.counter {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .project-section { --card-width: 78vw; --card-gap: 14px; }
+}
