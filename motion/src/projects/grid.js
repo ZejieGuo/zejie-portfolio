@@ -1,5 +1,3 @@
-export const columns = 84;
-export const rows = 27;
 export const ink = {
   quiet: '#657384',
   faint: '#354353',
@@ -21,7 +19,7 @@ export const ink = {
 const blank = ['', ' '];
 
 export class Grid {
-  constructor(width = columns, height = rows) {
+  constructor(width, height) {
     this.width = width;
     this.height = height;
     this.cells = Array.from({length: height}, () => Array(width).fill(blank));
@@ -81,8 +79,7 @@ export class Grid {
   }
 }
 
-export const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
-export const ramp = (time, start, end) => clamp((time - start) / (end - start));
+export const ramp = (time, start, end) => Math.max(0, Math.min(1, (time - start) / (end - start)));
 export const interpolate = (start, end, amount) => start + (end - start) * amount;
 
 export function footer(grid, label, detail, color) {

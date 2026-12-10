@@ -1,13 +1,12 @@
 import React, {useId} from 'react';
 import {Easing, interpolate, interpolateColors, useCurrentFrame, useVideoConfig} from 'remotion';
+import {FolderCanvas, FolderParts, blue, deepBlue, folderBack, folderFront, folderFrontTop, ink, light, morph} from './folder-art.jsx';
 
-const ink = '#172e36';
-const blue = '#00add1';
-const deepBlue = '#008caf';
-const light = '#9fdfeb';
-export const folderBack = 'M47 130 Q47 117 60 117 L104 117 Q111 117 116 127 Q118 132 127 132 L264 132 Q275 132 275 143 L275 231 Q275 244 262 244 L60 244 Q47 244 47 231 Z';
-const folderFrontTop = 'M47 153 Q47 142 60 142 L263 142 Q275 142 275 154';
-export const folderFront = `${folderFrontTop} L275 233 Q275 246 262 246 L60 246 Q47 246 47 233 Z`;
+export const folderFps = 60;
+export const folderPreviewMs = 1300;
+export const folderIdleFrame = 28;
+export const folderOpenFrame = 192;
+
 const laptopFront = 'M47 143 Q47 132 60 132 L262 132 Q275 132 275 143 L275 233 Q275 246 262 246 L60 246 Q47 246 47 233 Z';
 const laptopWithTab = 'M47 130 Q47 117 60 117 L104 117 Q111 117 116 127 Q118 132 127 132 L262 132 Q275 132 275 143 L275 233 Q275 246 262 246 L60 246 Q47 246 47 233 Z';
 const cupBack = 'M48 142 Q48 130 60 130 L105 130 Q115 130 120 130 Q130 130 137 130 L202 130 Q214 130 214 142 L214 234 Q214 246 202 246 L60 246 Q48 246 48 234 Z';
@@ -21,25 +20,6 @@ const houseSnow = `${houseFrontTop} L243 105 L232 100 L222 103 L208 100 L194 103
 const ease = Easing.bezier(.21, .73, .24, 1);
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
 const between = (value, start, end) => interpolate(value, [start, end], [0, 1], clamp);
-
-function morph(from, to, amount) {
-  const end = to.match(/-?\d+/g).map(Number);
-  let index = 0;
-  return from.replace(/-?\d+/g, (value) => {
-    return (Number(value) + (end[index++] - Number(value)) * amount).toFixed(3);
-  });
-}
-
-function FolderParts({back, front, amount, children}) {
-  return (
-    <>
-      <path d={morph(folderBack, back, amount)} fill={deepBlue} stroke={ink} />
-      {children}
-      <path d={morph(folderFront, front, amount)} fill={blue} stroke={ink} />
-      <path d="M57 147q3-2 11-2h188" fill="none" stroke={light} strokeWidth=".8" opacity={1 - amount} />
-    </>
-  );
-}
 
 function projectLaptopPath(path, hinge, width, depth, spread) {
   return path.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => {
@@ -167,7 +147,26 @@ function House({open}) {
   );
 }
 
-const folderForms = {work: Laptop, 'side-project': Coffee, about: House};
+function BackFolder({time}) {
+  const turnEnd = 1.5;
+  const timing = {...clamp, easing: ease};
+  const angle = interpolate(time, [folderIdleFrame / folderFps, turnEnd], [0, 90], timing);
+  const swing = interpolate(time, [turnEnd + .12, folderOpenFrame / folderFps], [0, Math.PI / 3], timing);
+  const depth = Math.cos(swing);
+  const tilt = -.14 * Math.sin(swing);
+  // The bottom edge becomes the left hinge after the clockwise turn.
+  const hinge = 246;
+  const frontTransform = `matrix(1 0 ${tilt} ${depth} ${-hinge * tilt} ${hinge * (1 - depth)})`;
+  return (
+    <g transform={`rotate(${angle} 161 181.5)`}>
+      <FolderParts front={folderFront} amount={0} frontTransform={frontTransform}>
+        {swing > 0 && <path d={folderFront} fill="#115568" stroke={ink} />}
+      </FolderParts>
+    </g>
+  );
+}
+
+const folderForms = {work: Laptop, 'side-project': Coffee, about: House, back: BackFolder};
 
 export function FolderAnimation({kind}) {
   const Form = folderForms[kind];
@@ -176,9 +175,8 @@ export function FolderAnimation({kind}) {
   const time = frame / fps;
   const open = interpolate(time, [.48, 1.92, 4.03, 5.28], [0, 1, 1, 0], {...clamp, easing: ease});
   return (
-    <svg viewBox="0 36 320 250" width="100%" height="100%" overflow="hidden" aria-hidden="true"
-      strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <FolderCanvas viewBox={kind === 'back' ? '0 47 320 269' : undefined}>
       <Form open={open} time={time} />
-    </svg>
+    </FolderCanvas>
   );
 }

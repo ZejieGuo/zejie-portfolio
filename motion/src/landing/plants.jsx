@@ -1,12 +1,10 @@
 import React from 'react';
-import {Easing, interpolate} from 'remotion';
+import {Easing} from 'remotion';
 
-const growEase = Easing.bezier(.34, .06, .42, 1);
+const growEase = Easing.bezier(.38, 0, .62, 1);
 const greens = ['#487848', '#789858', '#365e3a', '#78a858', '#588838'];
 const botanicalInk = '#293f29';
-const grow = (time, delay = 0) => interpolate(time, [1.85 + delay, 4.62 + delay], [0, 1], {
-  easing: growEase, extrapolateLeft: 'clamp', extrapolateRight: 'clamp',
-});
+const grow = (progress, stagger) => growEase(progress ** (1 + stagger));
 
 const blades = [
   [76, 'M-5 0C-21-16-42-37-66-33C-47-44-18-30 5 0Z'],
@@ -31,12 +29,12 @@ const blades = [
   [217, 'M-4 0C5-22 23-50 46-64C33-45 21-29 4 0Z'],
 ];
 
-export function Grass({time}) {
+export function Grass({progress}) {
   return (
     <g stroke={botanicalInk} strokeWidth=".65">
       {blades.map(([x, shape], index) => {
-        const growth = grow(time, (index % 7) * .042);
-        const breeze = Math.sin(time * 2.9 + index * .66) * 1.5 * growth;
+        const growth = grow(progress, (index % 7) * .042);
+        const breeze = Math.sin(progress * 11 + index * .66) * 1.5 * growth;
         return <path key={shape} d={shape} fill={greens[index % greens.length]} transform={`translate(${x} 155) rotate(${breeze}) scale(${growth})`} />;
       })}
     </g>
@@ -53,12 +51,12 @@ const blooms = [
   [101,135,7],[121,130,8],[142,128,8],[162,130,8],[181,133,7],
 ];
 
-export function Daisies({time}) {
+export function Daisies({progress}) {
   return (
     <g>
       {blooms.map(([x,y], i) => {
         const base = 143 + (x - 143) * .81;
-        const size = grow(time, i % 6 * .052);
+        const size = grow(progress, i % 6 * .052);
         const headX = base + (x - base) * size;
         const headY = 157 + (y - 157) * size;
         const leaves = Math.max(0, size - .15) * .95;
@@ -73,7 +71,7 @@ export function Daisies({time}) {
         );
       })}
       {blooms.map(([x,y,radius], i) => {
-        const size = grow(time, i % 6 * .052);
+        const size = grow(progress, i % 6 * .052);
         const base = 143 + (x - 143) * .81;
         const bloom = Math.max(0, (size - .47) / .53);
         return bloom > 0 && (
@@ -95,7 +93,7 @@ export function Daisies({time}) {
 const trails = [
   [74,'M0 0C-20-18-33-4-36 15S-48 51-53 70',[[-12,-7,-128],[-25,-4,106],[-35,8,74],[-39,23,-45],[-45,45,51],[-52,65,15]],true],
   [99,'M0 0C-8-13-27-2-24 21S-36 57-30 77',[[-12,-5,171],[-21,1,-93],[-24,14,92],[-25,30,-50],[-32,46,72],[-32,62,-25],[-30,76,15]],true],
-  [133,'M0 0C19 10-3 26 6 45S5 76 14 93',[[6,9,-52],[3,24,66],[4,39,-50],[10,54,58],[9,74,-36],[14,91,4]],true],
+  [133,'M0 0C15 11-10 27 4 44S34 64 27 87Q26 98 38 101',[[6,9,-52],[0,25,66],[4,42,-50],[22,59,58],[29,77,-36],[37,100,-32]],true],
   [198,'M0 0C17-20 29-5 34 12S44 43 55 59',[[10,-8,-175],[23,-7,-114],[31,4,-66],[36,21,51],[43,37,-53],[54,57,-28]],true],
   [147,'M0 0C-11-24-21-44-9-64',[[-6,-13,138],[-12,-27,216],[-15,-44,140],[-10,-60,183]],false],
   [123,'M0 0C-12-16-39-18-43-38',[[-10,-9,112],[-22,-13,175],[-34,-22,85],[-42,-34,158]],false],
@@ -103,21 +101,59 @@ const trails = [
   [182,'M0 0C13-13 20-20 39-22',[[9,-9,188],[21,-17,237],[35,-22,285]],false],
 ];
 
-export function TrailingPlant({time, foreground = false}) {
+const offshoots = {
+  74: [[-35, 12, 'M0 0Q10-16 26-17', [[10,-11,225],[24,-17,249]]]],
+  99: [
+    [-25, 30, 'M0 0C14 1 21 13 19 26', [[10,5,-47],[19,14,53],[19,25,7]]],
+    [-32, 54, 'M0 0Q-10 11-24 9', [[-10,7,69],[-23,9,104]]],
+  ],
+  133: [
+    [4, 44, 'M0 0Q-19 2-26 19T-49 28', [[-13,6,51],[-26,18,-36],[-44,29,68]]],
+    [28, 74, 'M0 0Q14-7 28 4', [[12,-3,238],[27,3,-62]]],
+  ],
+  198: [
+    [33, 9, 'M0 0C-16 3-28 17-41 13', [[-12,5,62],[-25,12,146],[-40,13,76]]],
+    [45, 41, 'M0 0Q12-4 23 6', [[11,-1,245],[22,5,-36]]],
+  ],
+  147: [
+    [-12, -28, 'M0 0Q-11-15-30-12', [[-12,-9,157],[-28,-12,128]]],
+    [-14, -46, 'M0 0Q12-15 25-12', [[12,-10,233],[24,-12,260]]],
+  ],
+  123: [[-23, -16, 'M0 0Q-8-16-15-22', [[-8,-12,166],[-15,-21,138]]]],
+  170: [[13, -28, 'M0 0Q1-16 11-25', [[3,-14,155],[10,-24,208]]]],
+};
+
+function VineStem({shape, leaves, tone, thin = false}) {
+  return (
+    <>
+      <path d={shape} fill="none" stroke="#476335" strokeWidth={thin ? .85 : 1.1} />
+      {leaves.map(([x, y, angle], index) => {
+        const size = (thin ? .48 : .65) + ((index * 3 + tone) % 5) * .09;
+        return (
+          <g key={index} transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`}>
+            <path d="M0 0C-4-4-10 0-10 6C-9 13-4 17 1 20C6 14 11 9 9 4C8 0 3-2 0 0Z" fill={greens[(tone + index) % greens.length]} />
+            <path d="M0 1Q-1 9 1 17" fill="none" opacity=".43" strokeWidth=".55" />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+export function TrailingPlant({progress, foreground = false}) {
   return (
     <g stroke={botanicalInk} strokeWidth=".60">
       {trails.map(([x, shape, leaves, isForeground], index) => {
         if (isForeground !== foreground) return null;
-        const growth = grow(time, index * .04);
+        const growth = grow(progress, (index % 3) * .19);
         return (
           <g key={x} transform={`translate(${x} 155) scale(${growth})`}>
-            <path d={shape} fill="none" stroke="#476335" strokeWidth="1.1" />
-            {leaves.map(([lx,ly,angle], leaf) => (
-              <g key={leaf} transform={`translate(${lx} ${ly}) rotate(${angle}) scale(${.65 + (leaf + index) % 4 * .1})`}>
-                <path d="M0 0C-4-4-10 0-10 6C-9 13-4 17 1 20C6 14 11 9 9 4C8 0 3-2 0 0Z" fill={greens[(index + leaf) % greens.length]} />
-                <path d="M0 1Q-1 9 1 17" fill="none" opacity=".43" strokeWidth=".55" />
+            {offshoots[x]?.map(([branchX, branchY, branch, branchLeaves], twig) => (
+              <g key={branch} transform={`translate(${branchX} ${branchY}) scale(${grow(progress, .55 + twig * .2)})`}>
+                <VineStem shape={branch} leaves={branchLeaves} tone={index + twig + 2} thin />
               </g>
             ))}
+            <VineStem shape={shape} leaves={leaves} tone={index} />
           </g>
         );
       })}

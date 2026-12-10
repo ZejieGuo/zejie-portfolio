@@ -10,7 +10,6 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='172' height='172' viewBox='0 0 172 172'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%237f7f7f' filter='url(%23g)' d='M0 0h172v172H0z'/%3E%3C/svg%3E");
 }
 
-.winter-landing { padding: 0; }
 .github-link {
   position: absolute;
   inset: clamp(8px, 2vw, 24px) clamp(10px, 3vw, 40px) auto auto;

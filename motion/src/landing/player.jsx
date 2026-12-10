@@ -2,119 +2,111 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player} from '@remotion/player';
 import {flushSync} from 'react-dom';
-import {FolderAnimation} from './folders.jsx';
-import {IllustrationFolder, illustrationFps, illustrationFrames, plants} from './illustrations.jsx';
+import {FolderAnimation, folderFps, folderIdleFrame, folderOpenFrame, folderPreviewMs} from './folders.jsx';
+import {IllustrationFolder, illustrationFrames, plants} from './illustrations.jsx';
 
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const tapToOpen = matchMedia('(max-width: 680px)');
-const fps = 60;
-const idleFrame = 28;
-const openFrame = 192;
-const hoverSpeed = 1.65;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrowScreen = matchMedia('(max-width: 680px)');
+let openingFolder;
 
-function animateNavigation(event) {
-  return !motion.matches && !event.defaultPrevented && event.button === 0 &&
-    !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
-
-document.querySelectorAll('[data-object]').forEach((folder) => {
+function mountFolder(folder) {
   const kind = folder.dataset.object;
   const illustration = kind === 'illustrations';
+  const idleFrame = illustration ? 0 : folderIdleFrame;
+  const openFrame = illustration ? illustrationFrames - 1 : folderOpenFrame;
+  const previewMs = kind === 'back' ? 420 : folderPreviewMs;
   const ref = React.createRef();
   const root = createRoot(folder.querySelector('.object-player'));
-  const render = (plant) => flushSync(() => root.render(
+  const render = (plant, closingFrom) => root.render(
     <Player ref={ref} component={illustration ? IllustrationFolder : FolderAnimation}
-      inputProps={illustration ? {plant} : {kind}} fps={illustration ? illustrationFps : fps}
-      durationInFrames={illustration ? illustrationFrames : openFrame + 1}
-      initialFrame={illustration ? 0 : idleFrame} playbackRate={illustration ? 1.6 : 1} compositionWidth={320}
-      moveToBeginningWhenEnded={!illustration}
-      compositionHeight={250} style={{width: '100%', height: '100%'}}
-      controls={false} clickToPlay={false} doubleClickToFullscreen={false} acknowledgeRemotionLicense />,
-  ));
-  render(plants[0]);
+      inputProps={illustration ? {plant, closingFrom} : {kind}} fps={folderFps}
+      durationInFrames={openFrame + 1} initialFrame={idleFrame}
+      compositionWidth={320} compositionHeight={250} style={{width: '100%', height: '100%'}}
+      controls={false} clickToPlay={false} doubleClickToFullscreen={false}
+      spaceKeyToPlayOrPause={false} numberOfSharedAudioTags={0} acknowledgeRemotionLicense />,
+  );
+  flushSync(() => render(plants[0]));
 
-  if (illustration) {
-    let lastPlant;
-    let opening = false;
-    function play() {
-      if (ref.current.isPlaying()) return;
+  let frameRequest = 0;
+  let entered = false;
+  let lastPlant;
+  let closing = false;
+
+  function animateTo(target, from = ref.current.getCurrentFrame()) {
+    cancelAnimationFrame(frameRequest);
+    const duration = previewMs * Math.abs(target - from) / (openFrame - idleFrame);
+    const start = performance.now();
+
+    function draw(now) {
+      const progress = reducedMotion.matches || !duration ? 1 : Math.min(1, (now - start) / duration);
+      ref.current.seekTo(Math.round(from + (target - from) * progress));
+      frameRequest = progress < 1 ? requestAnimationFrame(draw) : 0;
+      if (progress === 1 && openingFolder === folder) {
+        setTimeout(() => location.assign(folder.href), 120);
+      }
+    }
+    draw(start);
+  }
+
+  function preview() {
+    if (illustration) {
+      closing = false;
       const choices = plants.filter(plant => plant !== lastPlant);
       lastPlant = choices[Math.floor(Math.random() * choices.length)];
-      render(lastPlant);
-      ref.current.seekTo(motion.matches ? illustrationFrames - 1 : 0);
-      if (!motion.matches) ref.current.play();
+      const startFrame = reducedMotion.matches ? openFrame : idleFrame;
+      flushSync(() => {
+        ref.current.seekTo(startFrame);
+        render(lastPlant);
+      });
+      animateTo(openFrame, startFrame);
+    } else {
+      animateTo(openFrame);
     }
-    folder.addEventListener('pointerenter', (event) => {
-      if (!tapToOpen.matches && event.pointerType === 'mouse') play();
-    });
-    folder.addEventListener('click', (event) => {
-      if (!tapToOpen.matches || !animateNavigation(event) || ref.current.getCurrentFrame() === illustrationFrames - 1) return;
-      event.preventDefault();
-      opening = true;
-      folder.classList.add('is-opening');
-      play();
-    });
-    ref.current.addEventListener('ended', () => {
-      if (opening) location.assign(folder.href);
-    });
-    window.addEventListener('pageshow', (event) => {
-      if (!event.persisted || !opening) return;
-      opening = false;
-      folder.classList.remove('is-opening');
-      ref.current.seekTo(0);
-    });
-    return;
   }
 
-  let request;
-  let entered = false;
-  let opening = false;
-
-  function animate(to, onDone) {
-    const from = ref.current.getCurrentFrame();
-    cancelAnimationFrame(request);
-    if (motion.matches || to === from) {
-      ref.current.seekTo(to);
-      onDone?.();
-      return;
+  function rest() {
+    if (openingFolder === folder || entered || folder.matches(':focus-visible')) return;
+    if (illustration) {
+      const currentFrame = ref.current.getCurrentFrame();
+      if (closing || currentFrame === idleFrame) return;
+      closing = true;
+      flushSync(() => {
+        ref.current.seekTo(idleFrame);
+        render(lastPlant, currentFrame);
+      });
+      animateTo(openFrame, idleFrame);
+    } else {
+      animateTo(idleFrame);
     }
-    const start = performance.now();
-    const direction = Math.sign(to - from);
-    function tick(now) {
-      const distance = Math.min(Math.abs(to - from), Math.round((now - start) * fps * hoverSpeed / 1000));
-      ref.current.seekTo(from + direction * distance);
-      if (distance < Math.abs(to - from)) request = requestAnimationFrame(tick);
-      else onDone?.();
-    }
-    request = requestAnimationFrame(tick);
   }
 
-  const peek = () => animate(openFrame);
-  const rest = () => {
-    if (!opening && !entered && !folder.matches(':focus-visible')) animate(idleFrame);
-  };
   folder.addEventListener('pointerenter', (event) => {
-    if (tapToOpen.matches || opening || event.pointerType !== 'mouse') return;
+    if (narrowScreen.matches || openingFolder || event.pointerType !== 'mouse') return;
     entered = true;
-    peek();
+    preview();
   });
   folder.addEventListener('pointerleave', () => { entered = false; rest(); });
   folder.addEventListener('focus', () => {
-    if (!tapToOpen.matches && !opening && folder.matches(':focus-visible')) peek();
+    if (!narrowScreen.matches && !openingFolder && !entered && folder.matches(':focus-visible')) preview();
   });
   folder.addEventListener('blur', rest);
   folder.addEventListener('click', (event) => {
-    if (!tapToOpen.matches || !animateNavigation(event)) return;
+    if (!narrowScreen.matches || reducedMotion.matches || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
     event.preventDefault();
-    if (opening) return;
-    opening = true;
+    if (openingFolder) return;
+    openingFolder = folder;
     folder.classList.add('is-opening');
-    animate(openFrame, () => setTimeout(() => location.assign(folder.href), 120));
+    if (illustration && !closing && ref.current.getCurrentFrame() === openFrame && !frameRequest) animateTo(openFrame);
+    else preview();
   });
   window.addEventListener('pageshow', (event) => {
-    if (!event.persisted || !opening) return;
-    opening = false;
+    if (!event.persisted || openingFolder !== folder) return;
+    openingFolder = undefined;
     folder.classList.remove('is-opening');
     ref.current.seekTo(idleFrame);
   });
-});
+}
+
+document.querySelectorAll('a[data-object]').forEach(mountFolder);

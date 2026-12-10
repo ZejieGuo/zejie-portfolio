@@ -1,24 +1,21 @@
-import React from 'react';
-import {Easing, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
+import React, {useId} from 'react';
+import {Easing, interpolate, useCurrentFrame} from 'remotion';
 import {Daisies, Grass, TrailingPlant} from './plants.jsx';
-import {folderBack, folderFront} from './folders.jsx';
+import {folderFps, folderPreviewMs} from './folders.jsx';
+import {FolderCanvas, FolderParts} from './folder-art.jsx';
 
 export const plants = ['daisies', 'grass', 'trailing'];
-export const illustrationFps = 30;
-export const illustrationFrames = 202;
-const ink = '#172e36';
-const frontBlue = '#00add1';
-const tabBlue = '#008caf';
+export const illustrationFrames = Math.round(folderFps * folderPreviewMs / 1000);
 const canRed = '#d74b35';
 const ease = Easing.bezier(.26, .12, .29, 1);
 const range = (time, samples, values) => interpolate(time, samples, values, {
   extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease,
 });
 
-function PaperGrain() {
+function PaperGrain({id}) {
   return (
     <defs>
-      <filter id="ink-grain" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
+      <filter id={id} x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency=".92" numOctaves="3" seed="11" result="noise" />
         <feColorMatrix in="noise" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 .11" />
         <feComposite in2="SourceGraphic" operator="in" result="clipped" />
@@ -31,41 +28,17 @@ function PaperGrain() {
 // Lower the front seam without changing the folder's outer footprint.
 const planterFront = 'M47 162 Q47 151 60 151 L263 151 Q275 151 275 163 L275 233 Q275 246 262 246 L60 246 Q47 246 47 233 Z';
 
-function morph(from, to, amount) {
-  const end = to.match(/-?\d+/g).map(Number);
-  let index = 0;
-  return from.replace(/-?\d+/g, value => {
-    const start = Number(value);
-    return (start + (end[index++] - start) * amount).toFixed(3);
-  });
-}
-
-function FolderPot({open, children, foreground}) {
-  return (
-    <>
-      <path d={folderBack} fill={tabBlue} stroke={ink} strokeWidth="1.5"
-        filter="url(#ink-grain)" />
-      <path d="M49 153Q52 145 63 145H259Q268 145 273 153V168H49Z" fill="#12687f" opacity={open * .82} />
-      {children}
-      <path d={morph(folderFront, planterFront, open)} fill={frontBlue} stroke={ink} strokeWidth="1.5"
-        filter="url(#ink-grain)" />
-      <path d="M57 147q3-2 11-2h188" fill="none" stroke="#9fdfeb" strokeWidth=".8" opacity={1 - open} />
-      {foreground}
-    </>
-  );
-}
-
 // Drawn in the reference's pouring pose, with the pivot at the center of the can.
 const canPivot = {x: 367, y: 195};
 const canSize = .22;
 const roseCenter = {x: 128, y: 380};
 const pouringAngle = -28;
 
-function WateringCan({pose}) {
+function WateringCan({pose, filter}) {
   const {x, y, angle, scale} = pose;
   return (
     <g transform={`translate(${x} ${y}) rotate(${angle - pouringAngle}) scale(${scale * canSize}) translate(${-canPivot.x} ${-canPivot.y})`}
-      filter="url(#ink-grain)" stroke="#662f26" strokeWidth="3.8">
+      filter={filter} stroke="#662f26" strokeWidth="3.8">
       <path d="M329 100Q407 132 497 178Q505 182 504 190C497 242 470 286 431 314C381 302 318 266 253 233Z" fill={canRed} />
       <path d="M465 163L495 176Q505 181 504 190C497 242 470 286 431 314L404 303C444 275 481 222 488 174Z" fill="#c34834" />
       <path d="M329 101L366 116C369 135 348 173 327 203C312 224 298 241 286 249L252 233Z" fill="#bd4230" />
@@ -114,13 +87,21 @@ function Water({time, pose}) {
   );
 }
 
-export function IllustrationFolder({plant}) {
+export function IllustrationFolder({plant, closingFrom}) {
+  const id = useId().replaceAll(':', '');
+  const filterId = `ink-grain-${id}`;
+  const filter = `url(#${filterId})`;
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const time = frame / fps;
-  const open = range(time, [.30, 1.14], [0, 1]);
-  const rise = range(time, [.72, 1.75, 5.58, 6.54], [0, 1, 1, 0]);
-  const pour = range(time, [1.26, 1.85, 5.34, 5.58], [0, 1, 1, 0]);
+  const returning = closingFrom !== undefined;
+  const progress = (closingFrom ?? frame) / (illustrationFrames - 1);
+  const returnProgress = returning ? frame / (illustrationFrames - 1) : 0;
+  const growth = progress * (1 - returnProgress);
+  const close = ease(returnProgress);
+  // Map the original scene timing onto the shared folder preview.
+  const time = progress * 6.7;
+  const open = range(time, [.30, 1.14], [0, 1]) * (1 - close);
+  const rise = range(time, [.72, 1.75, 5.58, 6.54], [0, 1, 1, 0]) * (1 - close);
+  const pour = range(time, [1.26, 1.85, 5.34, 5.58], [0, 1, 1, 0]) * (1 - close);
   const pose = {
     x: 170 + 93 * rise ** 2,
     y: 187 - 107 * rise,
@@ -128,18 +109,19 @@ export function IllustrationFolder({plant}) {
     angle: 5 + (pouringAngle - 5) * pour,
   };
   return (
-    <svg viewBox="0 36 320 250" width="100%" height="100%" strokeLinecap="round" strokeLinejoin="round"
-      aria-hidden="true">
-      <PaperGrain />
-      <WateringCan pose={pose} />
-      <FolderPot open={open} foreground={plant === 'trailing' && <TrailingPlant time={time} foreground />}>
-        <g filter="url(#ink-grain)">
-          {plant === 'grass' && <Grass time={time} />}
-          {plant === 'daisies' && <Daisies time={time} />}
-          {plant === 'trailing' && <TrailingPlant time={time} />}
+    <FolderCanvas>
+      <PaperGrain id={filterId} />
+      <WateringCan pose={pose} filter={filter} />
+      <FolderParts front={planterFront} amount={open} filter={filter}>
+        <path d="M49 153Q52 145 63 145H259Q268 145 273 153V168H49Z" fill="#12687f" opacity={open * .82} />
+        <g filter={filter}>
+          {plant === 'grass' && <Grass progress={growth} />}
+          {plant === 'daisies' && <Daisies progress={growth} />}
+          {plant === 'trailing' && <TrailingPlant progress={growth} />}
         </g>
-        <Water time={time} pose={pose} />
-      </FolderPot>
-    </svg>
+        {!returning && <Water time={time} pose={pose} />}
+      </FolderParts>
+      {plant === 'trailing' && <TrailingPlant progress={growth} foreground />}
+    </FolderCanvas>
   );
 }

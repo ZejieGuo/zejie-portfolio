@@ -3,74 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Projects in computer vision and applied AI.">
+  <meta name="description" content="A winter portfolio with projects inside animated blue folders.">
   <meta name="theme-color" content="#f3f3f3">
-  <title>Portfolio</title>
+  <title>Winter Portfolio</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="assets/styles/base.css">
-  <link rel="stylesheet" href="assets/styles/portfolio.css">
-  <script src="assets/scripts/projects.js" defer></script>
-  <script src="assets/scripts/portfolio.js" defer></script>
+  <link rel="stylesheet" href="assets/styles/landing.css">
+  <script src="assets/landing/player.js" defer></script>
 </head>
-<body>
-  <div class="portfolio-view">
-    <main>
-      <section id="projects-panel" class="project-section" aria-label="Portfolio projects"></section>
-      <section id="illustrations-panel" class="project-section" aria-label="Illustrations" hidden></section>
-      <section id="about-panel" class="about-section" aria-label="About" hidden>
-        <h1>Zejie</h1>
-        <p class="about-pronunciation">[tsɤ́ tɕjé]</p>
-        <dl class="about-entries">
-          <div>
-            <dt>noun</dt>
-            <dd>Software engineer, cat lover</dd>
-          </div>
-          <div>
-            <dt>verb</dt>
-            <dd>
-              <ol>
-                <li>Create and innovate</li>
-                <li>Influence and inspire</li>
-              </ol>
-            </dd>
-          </div>
-          <div>
-            <dt>adjective</dt>
-            <dd>
-              <ol>
-                <li>Open-minded</li>
-                <li>Self-motivated</li>
-              </ol>
-            </dd>
-          </div>
-        </dl>
-      </section>
-      <noscript>Enable JavaScript to browse the project cards.</noscript>
-    </main>
-  </div>
-  <div class="project-scroll" aria-hidden="true"></div>
-
-  <template id="deck-template">
-    <div class="stage" tabindex="0" role="group" aria-label="Project carousel. Scroll, swipe sideways, or use the arrow keys to browse. Press Space to pause or resume the preview.">
-      <ol class="cards"></ol>
-    </div>
-    <div class="controls">
-      <div class="progress" role="group" aria-label="Choose a project"></div>
-    </div>
-    <p class="counter" aria-live="polite" aria-atomic="true"></p>
-  </template>
-
-  <template id="card-template">
-    <li class="project-card">
-      <article class="card-content">
-        <h2></h2>
-        <div class="media">
-          <img width="960" height="540" alt="">
-          <iframe sandbox="allow-scripts" title="Project animation" tabindex="-1" aria-hidden="true"></iframe>
-        </div>
-      </article>
-    </li>
-  </template>
-
+<body class="winter">
+  <a class="github-link" href="https://github.com/ZejieGuo">GitHub</a>
+  <main>
+    <h1 class="winter-intro">
+      <img src="assets/landing/intro.svg" width="540" height="86" alt="Zejie, Software Engineer. Designing, building, experimenting.">
+    </h1>
+    <nav class="winter-desk" aria-label="Portfolio folders">
+      <a href="projects.html" class="desktop-object work-folder" data-object="work">
+        <span class="object-player" aria-hidden="true" inert></span><span class="object-label">Work</span>
+      </a>
+      <a href="projects.html#side-project" class="desktop-object side-folder" data-object="side-project">
+        <span class="object-player" aria-hidden="true" inert></span><span class="object-label">Side Projects</span>
+      </a>
+      <a href="projects.html#about" class="desktop-object about-folder" data-object="about">
+        <span class="object-player" aria-hidden="true" inert></span><span class="object-label">About</span>
+      </a>
+      <a href="projects.html#illustrations" class="desktop-object illustrations-folder" data-object="illustrations">
+        <span class="object-player" aria-hidden="true" inert></span><span class="object-label">Illustrations</span>
+      </a>
+    </nav>
+  </main>
 </body>
 </html>

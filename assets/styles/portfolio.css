@@ -8,6 +8,23 @@
 .portfolio-view main { flex: 1; display: grid; align-items: center; min-width: 0; }
 .project-scroll { position: relative; pointer-events: none; }
 
+.back-folder {
+  position: fixed;
+  z-index: 2;
+  top: clamp(6px, 1.6vw, 20px);
+  left: clamp(8px, 2.5vw, 32px);
+  display: block;
+  width: clamp(92px, 10vw, 138px);
+  aspect-ratio: 320 / 269;
+}
+
+.back-folder .object-player {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 main { padding: 0 0 30px; }
 
 .about-section {

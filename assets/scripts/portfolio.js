@@ -26,120 +26,30 @@ let touching = false;
 
 history.scrollRestoration = 'manual';
 
-function buildCard(project) {
-  const card = document.querySelector('#card-template').content.firstElementChild.cloneNode(true);
-  const media = card.querySelector('.media');
-  const frame = media.querySelector('iframe');
-  card.querySelector('h2').textContent = project.title;
-  const poster = card.querySelector('img');
-  poster.src = project.image ?? projectMedia(project.id, 'poster');
-  poster.alt = project.alt ?? '';
-  poster.draggable = false;
-  if (project.image) {
-    card.style.setProperty('--art-ratio', project.aspectRatio);
-    frame.remove();
-  }
-  return {card, media, frame: project.image ? null : frame, poster, project};
-}
-
-function buildDeck(section, entries, itemLabel = 'project') {
-  section.append(document.querySelector('#deck-template').content.cloneNode(true));
-  const stage = section.querySelector('.stage');
-  const strip = stage.querySelector('.cards');
-  const counter = section.querySelector('.counter');
-  const progress = section.querySelector('.progress');
-  if (itemLabel === 'illustration') {
-    stage.setAttribute('aria-label', 'Illustrations carousel. Scroll, swipe sideways, or use the arrow keys to browse. Press Space to pause or resume the animation.');
-    progress.setAttribute('aria-label', 'Choose an illustration');
-  }
-  const cards = entries.map(buildCard);
-  strip.append(...cards.map(({card}) => card));
-  let current = -1;
-  // Preserve the position between projects when switching tabs or resizing.
-  let position = 0;
-
-  const markers = cards.map(({project}, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', `Go to ${project.title}`);
-    button.addEventListener('click', () => goTo(index));
-    return button;
+function mountDeck(section, entries, itemLabel) {
+  const deck = createDeck(section, entries, {
+    itemLabel,
+    onSelect: goTo,
+    onTogglePreview: () => {
+      previewsEnabled = !previewsEnabled;
+      deck.syncPreview(previewsEnabled);
+    },
   });
-  progress.append(...markers);
-
-  function syncPreview() {
-    cards.forEach(({frame, media, poster, project}, index) => {
-      const play = index === current && previewsEnabled && !section.hidden && !document.hidden;
-      if (!frame) {
-        const source = play && project.animatedImage ? project.animatedImage : project.image;
-        if (poster.getAttribute('src') !== source) poster.src = source;
-        return;
-      }
-      if (!frame.hasAttribute('src')) {
-        if (play) frame.src = projectMedia(project.id, 'animation');
-      } else if (frame.hasAttribute('data-loaded')) {
-        frame.contentWindow.postMessage(play ? 'portfolio-svg-play' : 'portfolio-svg-pause', '*');
-        if (play) media.classList.add('is-playing');
-      }
-    });
-  }
-
-  cards.forEach(({frame}) => {
-    frame?.addEventListener('load', () => {
-      if (!frame.hasAttribute('src')) return;
-      frame.setAttribute('data-loaded', '');
-      syncPreview();
-    });
-  });
-
-  function update(progress) {
-    position = progress;
-    markers.forEach((marker, index) => {
-      marker.style.setProperty('--proximity', Math.max(0, 1 - Math.abs(index - position)).toFixed(3));
-    });
-    const nearest = Math.round(position);
-    if (nearest === current) return;
-    current = nearest;
-    cards.forEach(({card, media}, index) => {
-      const selected = index === current;
-      card.toggleAttribute('data-active', selected);
-      if (selected) markers[index].setAttribute('aria-current', 'true');
-      else markers[index].removeAttribute('aria-current');
-      if (!selected) media.classList.remove('is-playing');
-    });
-    counter.textContent = `${entries[current].title}, ${itemLabel} ${current + 1} of ${cards.length}`;
-    syncPreview();
-  }
-
-  section.addEventListener('keydown', (event) => {
-    if (event.target === stage && event.code === 'Space') {
-      event.preventDefault();
-      if (!event.repeat) {
-        previewsEnabled = !previewsEnabled;
-        syncPreview();
-      }
-      return;
-    }
-    const destinations = {ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: cards.length - 1};
-    if (!Object.hasOwn(destinations, event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
-    event.preventDefault();
-    goTo(destinations[event.key]);
-  });
-
-  stage.addEventListener('scroll', handleScroll, {passive: true});
-  stage.addEventListener('pointerdown', cancelSeek);
-  stage.addEventListener('touchstart', () => {
+  deck.stage.addEventListener('scroll', () => {
+    if (activeDeck === deck) handleScroll();
+  }, {passive: true});
+  deck.stage.addEventListener('pointerdown', cancelSeek);
+  deck.stage.addEventListener('touchstart', () => {
     touching = true;
     clearTimeout(settleTimer);
   }, {passive: true});
   for (const type of ['touchend', 'touchcancel']) {
-    stage.addEventListener(type, (event) => {
+    deck.stage.addEventListener(type, (event) => {
       touching = event.touches.length > 0;
       queueSettle();
     }, {passive: true});
   }
-  update(0);
-  return {stage, strip, syncPreview, update, count: cards.length, get position() { return position; }};
+  return deck;
 }
 
 function coordinate() {
@@ -201,13 +111,13 @@ function goTo(requested) {
   cancelSeek();
   clearSettle();
   activeDeck.stage.setAttribute('data-browsed', '');
-  if (reducedMotion.matches) {
+  const start = coordinate();
+  if (reducedMotion.matches || Math.abs(start - target) < .5) {
     moveTo(target);
     previousCoordinate = coordinate();
     scheduleDraw();
     return;
   }
-  const start = coordinate();
   const startedAt = performance.now();
   // Overdamped spring with zero initial velocity for a direct marker jump.
   function seek(now) {
@@ -264,6 +174,7 @@ function draw(now) {
 function layoutScroll() {
   cancelSeek();
   clearSettle();
+  touching = false;
   document.documentElement.toggleAttribute('data-touch-strip', touchStrip.matches);
   if (!activeDeck) {
     scrollRun.style.height = '0px';
@@ -291,22 +202,24 @@ function layoutScroll() {
 }
 
 function showSection() {
+  const route = location.hash;
   const previousDeck = activeDeck;
-  const about = location.hash === '#about';
-  const gallery = location.hash === '#illustrations';
+  const about = route === '#about';
+  const gallery = route === '#illustrations';
   projectsPanel.hidden = about || gallery;
   illustrationsPanel.hidden = !gallery;
   aboutPanel.hidden = !about;
   if (about) activeDeck = undefined;
-  else if (gallery) activeDeck = illustrationDeck ??= buildDeck(illustrationsPanel, illustrations, 'illustration');
-  else activeDeck = projectDeck ??= buildDeck(projectsPanel, [...portfolioProjects.work, ...portfolioProjects['side-project']]);
+  else if (gallery) activeDeck = illustrationDeck ??= mountDeck(illustrationsPanel, illustrations, 'illustration');
+  else activeDeck = projectDeck ??= mountDeck(projectsPanel, [...portfolioProjects.work, ...portfolioProjects['side-project']]);
   layoutScroll();
-  if (location.hash === '#side-project') {
-    moveTo(portfolioProjects.work.length * stride * compactZoom);
+  if (route === '#side-project' || route === '#work') {
+    const start = route === '#side-project' ? portfolioProjects.work.length : 0;
+    moveTo(start * stride * compactZoom);
     previousCoordinate = coordinate();
   }
-  if (previousDeck !== activeDeck) previousDeck?.syncPreview();
-  activeDeck?.syncPreview();
+  if (previousDeck !== activeDeck) previousDeck?.syncPreview(false);
+  activeDeck?.syncPreview(previewsEnabled);
 }
 
 window.addEventListener('hashchange', showSection);
@@ -324,6 +237,6 @@ touchStrip.addEventListener('change', layoutScroll);
 reducedMotion.addEventListener('change', () => {
   previewsEnabled = !reducedMotion.matches;
   layoutScroll();
-  activeDeck?.syncPreview();
+  activeDeck?.syncPreview(previewsEnabled);
 });
 showSection();
