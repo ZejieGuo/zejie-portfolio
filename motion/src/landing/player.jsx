@@ -7,14 +7,16 @@ import {IllustrationFolder, illustrationFrames, plants} from './illustrations.js
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrowScreen = matchMedia('(max-width: 680px)');
+const mobileBackPreviewMs = 240;
+const mobileBackExitMs = 155;
 let openingFolder;
 
 function mountFolder(folder) {
   const kind = folder.dataset.object;
+  const back = kind === 'back';
   const illustration = kind === 'illustrations';
   const idleFrame = illustration ? 0 : folderIdleFrame;
   const openFrame = illustration ? illustrationFrames - 1 : folderOpenFrame;
-  const previewMs = kind === 'back' ? 420 : folderPreviewMs;
   const ref = React.createRef();
   const root = createRoot(folder.querySelector('.object-player'));
   const render = (plant, closingFrom) => root.render(
@@ -34,6 +36,7 @@ function mountFolder(folder) {
 
   function animateTo(target, from = ref.current.getCurrentFrame()) {
     cancelAnimationFrame(frameRequest);
+    const previewMs = back ? (narrowScreen.matches ? mobileBackPreviewMs : 420) : folderPreviewMs;
     const duration = previewMs * Math.abs(target - from) / (openFrame - idleFrame);
     const start = performance.now();
 
@@ -41,7 +44,7 @@ function mountFolder(folder) {
       const progress = reducedMotion.matches || !duration ? 1 : Math.min(1, (now - start) / duration);
       ref.current.seekTo(Math.round(from + (target - from) * progress));
       frameRequest = progress < 1 ? requestAnimationFrame(draw) : 0;
-      if (progress === 1 && openingFolder === folder) {
+      if (progress === 1 && openingFolder === folder && !back) {
         setTimeout(() => location.assign(folder.href), 120);
       }
     }
@@ -100,9 +103,12 @@ function mountFolder(folder) {
     folder.classList.add('is-opening');
     if (illustration && !closing && ref.current.getCurrentFrame() === openFrame && !frameRequest) animateTo(openFrame);
     else preview();
+    if (back) setTimeout(() => location.assign(folder.href), mobileBackExitMs);
   });
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted || openingFolder !== folder) return;
+    cancelAnimationFrame(frameRequest);
+    frameRequest = 0;
     openingFolder = undefined;
     folder.classList.remove('is-opening');
     ref.current.seekTo(idleFrame);
