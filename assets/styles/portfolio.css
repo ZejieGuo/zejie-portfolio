@@ -11,10 +11,10 @@
 .back-folder {
   position: fixed;
   z-index: 2;
-  top: clamp(6px, 1.6vw, 20px);
-  left: clamp(8px, 2.5vw, 32px);
+  top: clamp(4px, 1vw, 14px);
+  left: clamp(6px, 1vw, 16px);
   display: block;
-  width: clamp(92px, 10vw, 138px);
+  width: clamp(56px, 6vw, 82px);
   aspect-ratio: 320 / 269;
 }
 
