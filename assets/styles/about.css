@@ -40,7 +40,16 @@ body { isolation: isolate; line-height: 1.6; }
   .entry dl{gap:.5rem;margin-top:.8em}
 }
 
-.folder-backdrop{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:0}
+main { overflow-x: clip; }
+.folder-backdrop {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
 .folder-surface{stroke:var(--ink)}
 .well {
   --side-gutter: max(clamp(1.25rem, 5vw, 4rem), calc((100% - 60rem) / 2));
@@ -49,8 +58,13 @@ body { isolation: isolate; line-height: 1.6; }
 }
 .intro{position:relative;padding-bottom:96px}
 .folder-content :is(h2,h3,p){margin:0}
-.folder-content{position:relative;z-index:1;min-height:100svh;color:var(--ink);padding:4rem 0 clamp(5rem,11vw,10rem);background:var(--book-paper);clip-path:var(--folder-reveal,none)}
-.has-scroll-folder .folder-content{background:transparent}
+.folder-content{position:relative;min-height:100svh;color:var(--ink);background:var(--book-paper)}
+.folder-copy{position:relative;padding:4rem 0 clamp(5rem,11vw,10rem)}
+@media(prefers-reduced-motion:no-preference){
+  .folder-content.is-expanding{background:transparent}
+  .is-expanding .folder-backdrop{display:block}
+  .is-expanding .folder-copy{clip-path:url(#folder-copy-clip)}
+}
 .folder-content h2{font-size:clamp(2rem,4.5vw,3.65rem);font-weight:600;line-height:1.12;letter-spacing:-.045em;margin-bottom:1.6rem}
 .skills-section{margin-top:clamp(3rem,8vw,6rem)}
 .skills{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem 2.5rem}
@@ -64,7 +78,7 @@ body { isolation: isolate; line-height: 1.6; }
 .timeline .org{margin-top:.12rem}
 .timeline .detail{font-size:.92rem;max-width:57ch;margin-top:.55rem}
 @media(max-width:690px){
-  .folder-content{padding-top:3.5rem}
+  .folder-copy{padding-top:3.5rem}
   .timeline li{display:block}
   .timeline .date{margin-bottom:.38rem}
   .skills{gap:1.1rem}
@@ -74,6 +88,3 @@ body { isolation: isolate; line-height: 1.6; }
   .skills{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media(prefers-reduced-motion:reduce){
-  .folder-backdrop{display:none}
-}

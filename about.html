@@ -16,17 +16,6 @@
   <a class="back-folder" href="index.html" data-object="back" aria-label="Back to portfolio">
     <span class="object-player" aria-hidden="true" inert></span>
   </a>
-  <svg class="folder-backdrop" aria-hidden="true">
-    <defs>
-      <path id="backdrop-back"/>
-      <path id="backdrop-front"/>
-    </defs>
-    <g class="folder-shell">
-      <use href="#backdrop-back" class="folder-surface" fill="var(--book-tab)"/>
-      <use href="#backdrop-front" class="folder-surface folder-panel" fill="var(--book-paper)"/>
-      <path id="backdrop-highlight" fill="none" stroke="#fffdf4" stroke-width=".8"/>
-    </g>
-  </svg>
   <main>
     <header class="intro book-stage">
       <div class="book">
@@ -46,41 +35,56 @@
       </div>
     </header>
     <section class="folder-content" id="background" aria-labelledby="background-title">
-      <div class="well">
-        <h2 id="background-title">Background</h2>
-        <ol class="timeline">
-          <li>
-            <p class="date"><time datetime="2025-10">Oct 2025</time> – Current</p>
-            <div>
-              <h3>Junior Software Engineer</h3>
-              <p class="org">AVIAN IoT</p>
-            </div>
-          </li>
-          <li>
-            <p class="date"><time datetime="2025-03">Mar 2025</time> – <time datetime="2025-10">Oct 2025</time></p>
-            <div>
-              <h3>Software Engineer Intern</h3>
-              <p class="org">AVIAN IoT</p>
-            </div>
-          </li>
-          <li>
-            <p class="date"><time datetime="2022-02">Feb 2022</time> – <time datetime="2025-10">Oct 2025</time></p>
-            <div>
-              <h3>M.A. in Computational Linguistics and Language Technology</h3>
-              <p class="org">University of Zürich</p>
-              <p class="detail">Minor in Neuroinformatics.</p>
-            </div>
-          </li>
-        </ol>
-        <section class="skills-section" aria-labelledby="skills-title">
-          <h2 id="skills-title">Skills</h2>
-          <dl class="skills">
-            <div><dt>Programming</dt><dd>Python, C++, SQL, TypeScript</dd></div>
-            <div><dt>AI and computer vision</dt><dd>Workflow automation, RAG, fine-tuning, object tracking, OpenCV, PyTorch, TensorFlow, scikit-learn</dd></div>
-            <div><dt>Infrastructure</dt><dd>AWS, Docker, Linux, Git, CI/CD, IaC</dd></div>
-            <div><dt>Engineering</dt><dd>Modular design, unit and integration testing, performance optimization</dd></div>
-          </dl>
-        </section>
+      <svg class="folder-backdrop" aria-hidden="true">
+        <defs>
+          <path id="backdrop-back"/>
+          <clipPath id="folder-copy-clip">
+            <path id="backdrop-front"/>
+          </clipPath>
+        </defs>
+        <g class="folder-shell">
+          <use href="#backdrop-back" class="folder-surface" fill="var(--book-tab)"/>
+          <use href="#backdrop-front" class="folder-surface folder-panel" fill="var(--book-paper)"/>
+          <path id="backdrop-highlight" fill="none" stroke="#fffdf4" stroke-width=".8"/>
+        </g>
+      </svg>
+      <div class="folder-copy">
+        <div class="well">
+          <h2 id="background-title">Background</h2>
+          <ol class="timeline">
+            <li>
+              <p class="date"><time datetime="2025-10">Oct 2025</time> – Current</p>
+              <div>
+                <h3>Junior Software Engineer</h3>
+                <p class="org">AVIAN IoT</p>
+              </div>
+            </li>
+            <li>
+              <p class="date"><time datetime="2025-03">Mar 2025</time> – <time datetime="2025-10">Oct 2025</time></p>
+              <div>
+                <h3>Software Engineer Intern</h3>
+                <p class="org">AVIAN IoT</p>
+              </div>
+            </li>
+            <li>
+              <p class="date"><time datetime="2022-02">Feb 2022</time> – <time datetime="2025-10">Oct 2025</time></p>
+              <div>
+                <h3>M.A. in Computational Linguistics and Language Technology</h3>
+                <p class="org">University of Zürich</p>
+                <p class="detail">Minor in Neuroinformatics.</p>
+              </div>
+            </li>
+          </ol>
+          <section class="skills-section" aria-labelledby="skills-title">
+            <h2 id="skills-title">Skills</h2>
+            <dl class="skills">
+              <div><dt>Programming</dt><dd>Python, C++, SQL, TypeScript</dd></div>
+              <div><dt>AI and computer vision</dt><dd>Workflow automation, RAG, fine-tuning, object tracking, OpenCV, PyTorch, TensorFlow, scikit-learn</dd></div>
+              <div><dt>Infrastructure</dt><dd>AWS, Docker, Linux, Git, CI/CD, IaC</dd></div>
+              <div><dt>Engineering</dt><dd>Modular design, unit and integration testing, performance optimization</dd></div>
+            </dl>
+          </section>
+        </div>
       </div>
     </section>
   </main>

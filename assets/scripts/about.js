@@ -12,7 +12,7 @@ const content = document.querySelector('.folder-content');
 const [backShape, frontShape, highlightShape] = await loadFolderShapes();
 
 async function loadFolderShapes() {
-  if (!CSS.supports('clip-path', 'path("M0 0 L1 1 Z")')) return [];
+  if (!CSS.supports('(clip-path: url(#folder-copy-clip)) and (overflow-x: clip)')) return [];
   try {
     const response = await fetch(new URL('../about/folder.svg', import.meta.url));
     if (!response.ok) return [];
@@ -31,9 +31,8 @@ function measureLayout(y) {
   return {
     stageHeight: intro.offsetHeight,
     bookBottom: book.getBoundingClientRect().bottom + y,
-    contentLeft: bounds.left,
     contentTop: bounds.top + y,
-    viewportWidth: innerWidth,
+    viewportWidth: bounds.width,
     viewportHeight: innerHeight,
   };
 }
@@ -44,10 +43,13 @@ function drawScroll() {
 
   const y = scrollY;
   layout ??= measureLayout(y);
-  const {stageHeight, bookBottom, contentLeft, contentTop, viewportWidth, viewportHeight} = layout;
+  const {stageHeight, bookBottom, contentTop, viewportWidth, viewportHeight} = layout;
   const p = clamp(y / stageHeight);
   if (p === lastProgress) return;
   lastProgress = p;
+  const expanding = p < 1;
+  content.classList.toggle('is-expanding', expanding);
+  if (!expanding) return;
 
   const expansion = ease((p - .13) / .87);
   const width = mix(190, viewportWidth + 40, expansion);
@@ -57,7 +59,7 @@ function drawScroll() {
   const rise = ease((p - .17) / .83);
   const riseTop = mix(viewportHeight + 20, -27 * detailScale - 22, rise);
   // Preserve clearance even while the front panel expands past the viewport.
-  const top = Math.max(riseTop, bookBottom - y + 20);
+  const top = Math.max(riseTop, bookBottom - y + 20) + y - contentTop;
 
   // Scale both axes of the tab and corners equally, then stretch the flat spans.
   function stretch(value, length, start, near, far, end) {
@@ -67,22 +69,15 @@ function drawScroll() {
       (value - near) / (far - near));
   }
 
-  function project(shape, dx = 0, dy = 0) {
+  function project(shape) {
     return shape.replace(/(\d+) (\d+)/g, (_, x, y) =>
-      `${(dx + stretch(Number(x), width, 45, 127, 250, 277)).toFixed(2)} ${(dy + stretch(Number(y), height, 115, 165, 220, 248)).toFixed(2)}`);
+      `${(left + stretch(Number(x), width, 45, 127, 250, 277)).toFixed(2)} ${(top + stretch(Number(y), height, 115, 165, 220, 248)).toFixed(2)}`);
   }
 
-  if (p < 1) {
-    const reveal = project(frontShape, left - contentLeft, top - contentTop + y);
-    content.style.setProperty('--folder-reveal', `path("${reveal}")`);
-  } else {
-    content.style.removeProperty('--folder-reveal');
-  }
-
+  // The folder face and the text clip share a path in the section’s scroll coordinates.
   backdropBack.setAttribute('d', project(backShape));
   backdropFront.setAttribute('d', project(frontShape));
   backdropHighlight.setAttribute('d', project(highlightShape));
-  folder.setAttribute('transform', `translate(${left} ${top})`);
   folder.setAttribute('stroke-width', mix(1.5, 0, clamp((p - .77) / .23)));
 }
 function queueScroll() {
@@ -97,8 +92,7 @@ function invalidateLayout() {
 function updateMotionPreference() {
   cancelAnimationFrame(scrollFrame);
   scrollFrame = 0;
-  document.documentElement.classList.toggle('has-scroll-folder', !reducedMotion.matches);
-  content.style.removeProperty('--folder-reveal');
+  content.classList.remove('is-expanding');
   invalidateLayout();
 }
 
