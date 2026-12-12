@@ -1,17 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1282 1227" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="94 44 1084 1109" preserveAspectRatio="none">
   <defs>
     <path id="left" d="M96 115Q357 37 635 115V1084Q363 1009 96 1084Z"/>
     <path id="right" d="M635 115Q903 25 1157 92V1066Q912 1000 635 1084Z"/>
     <path id="leaf-edge" d="M97 1086Q369 1012 635 1088Q913 1010 1175 1087"/>
-    <filter id="grain" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/>
-      <feColorMatrix type="saturate" values="0"/>
-      <feComposite in2="SourceGraphic" operator="in"/>
-    </filter>
-    <clipPath id="paper"><use href="#left"/><use href="#right"/></clipPath>
   </defs>
-  <rect width="1282" height="1227" fill="#fa9b24"/>
-  <rect width="1282" height="1227" fill="#fa9b24" filter="url(#grain)" opacity=".17" style="mix-blend-mode:multiply"/>
   <g stroke="#242015" stroke-width="2.1" stroke-linejoin="round">
     <path fill="#211f0f" d="M96 1111H1176V1151H96Z"/>
     <path fill="#81c394" d="M96 1092Q355 1030 635 1100Q908 1032 1176 1092V1151Q966 1088 731 1129V1151H540V1129Q305 1088 96 1151Z"/>
@@ -25,9 +17,6 @@
     <use href="#right" fill="#fbf7e7"/>
     <path fill="#81c394" d="M559 1116Q635 1060 712 1116V1133H559Z"/>
     <path fill="#7f7803" d="M559 1121Q635 1071 712 1121V1133H559Z"/>
-  </g>
-  <g clip-path="url(#paper)">
-    <rect width="1282" height="1227" fill="#fbf7e7" filter="url(#grain)" opacity=".14" style="mix-blend-mode:multiply"/>
   </g>
   <g stroke="#242015" stroke-width="2.1" stroke-linejoin="round">
     <path fill="#caeaf0" d="M632 115C641 57 666 33 700 54L731 65 722 91C687 71 676 100 669 105Z"/>

@@ -7,6 +7,7 @@ import {IllustrationFolder, illustrationFrames, plants} from './illustrations.js
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrowScreen = matchMedia('(max-width: 680px)');
+const mobileFolderPreviewMs = 600;
 const mobileBackPreviewMs = 240;
 const mobileBackExitMs = 155;
 let openingFolder;
@@ -30,13 +31,16 @@ function mountFolder(folder) {
   flushSync(() => render(plants[0]));
 
   let frameRequest = 0;
+  let exitTimer;
   let entered = false;
   let lastPlant;
   let closing = false;
 
   function animateTo(target, from = ref.current.getCurrentFrame()) {
     cancelAnimationFrame(frameRequest);
-    const previewMs = back ? (narrowScreen.matches ? mobileBackPreviewMs : 420) : folderPreviewMs;
+    const previewMs = narrowScreen.matches
+      ? (back ? mobileBackPreviewMs : mobileFolderPreviewMs)
+      : (back ? 420 : folderPreviewMs);
     const duration = previewMs * Math.abs(target - from) / (openFrame - idleFrame);
     const start = performance.now();
 
@@ -45,7 +49,7 @@ function mountFolder(folder) {
       ref.current.seekTo(Math.round(from + (target - from) * progress));
       frameRequest = progress < 1 ? requestAnimationFrame(draw) : 0;
       if (progress === 1 && openingFolder === folder && !back) {
-        setTimeout(() => location.assign(folder.href), 120);
+        exitTimer = setTimeout(() => location.assign(folder.href), 120);
       }
     }
     draw(start);
@@ -103,11 +107,16 @@ function mountFolder(folder) {
     folder.classList.add('is-opening');
     if (illustration && !closing && ref.current.getCurrentFrame() === openFrame && !frameRequest) animateTo(openFrame);
     else preview();
-    if (back) setTimeout(() => location.assign(folder.href), mobileBackExitMs);
+    if (back) exitTimer = setTimeout(() => location.assign(folder.href), mobileBackExitMs);
   });
+  window.addEventListener('pagehide', () => {
+    if (openingFolder !== folder) return;
+    cancelAnimationFrame(frameRequest);
+    clearTimeout(exitTimer);
+  });
+
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted || openingFolder !== folder) return;
-    cancelAnimationFrame(frameRequest);
     frameRequest = 0;
     openingFolder = undefined;
     folder.classList.remove('is-opening');

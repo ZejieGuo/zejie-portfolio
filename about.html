@@ -16,33 +16,23 @@
   <a class="back-folder" href="index.html" data-object="back" aria-label="Back to portfolio">
     <span class="object-player" aria-hidden="true" inert></span>
   </a>
-  <div class="folder-backdrop" aria-hidden="true">
-    <div class="folder-shell">
-      <svg>
-        <defs>
-          <filter id="folder-noise" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".92" numOctaves="3" seed="11" stitchTiles="stitch"/>
-          </filter>
-          <pattern id="folder-grain" width="172" height="172" patternUnits="userSpaceOnUse">
-            <rect width="172" height="172" filter="url(#folder-noise)"/>
-          </pattern>
-          <path id="backdrop-back"/>
-          <path id="backdrop-front"/>
-        </defs>
-        <use href="#backdrop-back" class="folder-surface" fill="var(--book-tab)"/>
-        <use href="#backdrop-back" class="folder-grain"/>
-        <use href="#backdrop-front" class="folder-surface folder-panel" fill="var(--book-paper)"/>
-        <use href="#backdrop-front" class="folder-grain"/>
-        <path id="backdrop-highlight" fill="none" stroke="#fffdf4" stroke-width=".8"/>
-      </svg>
-    </div>
-  </div>
+  <svg class="folder-backdrop" aria-hidden="true">
+    <defs>
+      <path id="backdrop-back"/>
+      <path id="backdrop-front"/>
+    </defs>
+    <g class="folder-shell">
+      <use href="#backdrop-back" class="folder-surface" fill="var(--book-tab)"/>
+      <use href="#backdrop-front" class="folder-surface folder-panel" fill="var(--book-paper)"/>
+      <path id="backdrop-highlight" fill="none" stroke="#fffdf4" stroke-width=".8"/>
+    </g>
+  </svg>
   <main>
     <header class="intro book-stage">
       <div class="book">
         <picture class="book-art" aria-hidden="true">
-          <source media="(max-width: 620px)" srcset="assets/about/orange-book-folded.svg" width="1024" height="1536">
-          <img src="assets/about/orange-book-open.svg" alt="" width="1282" height="1227">
+          <source media="(max-width: 620px)" srcset="assets/about/orange-book-folded.svg" width="812" height="1410">
+          <img src="assets/about/orange-book-open.svg" alt="" width="1084" height="1109" draggable="false">
         </picture>
         <article class="entry" aria-labelledby="entry-name">
           <h1 id="entry-name">Zejie</h1>

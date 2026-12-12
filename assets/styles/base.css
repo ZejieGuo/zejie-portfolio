@@ -24,6 +24,8 @@
   --paper: #f3f3f3;
   --ink: #211e2b;
   --accent: #5749d9;
+  --back-folder-left: clamp(6px, 1vw, 16px);
+  --back-folder-width: clamp(56px, 6vw, 82px);
   font-family: Poppins, system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -49,16 +51,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: fixed;
   z-index: 2;
   top: clamp(4px, 1vw, 14px);
-  left: clamp(6px, 1vw, 16px);
+  left: var(--back-folder-left);
   display: block;
-  width: clamp(56px, 6vw, 82px);
+  width: var(--back-folder-width);
   aspect-ratio: 320 / 269;
 }
 
 .back-folder .object-player {
   display: block;
   position: absolute;
-  inset: 0;
+  inset: 10%;
   pointer-events: none;
 }
 

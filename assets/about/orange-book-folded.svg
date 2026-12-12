@@ -1,18 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1536">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="102 52 812 1410">
   <defs>
     <path id="paper" d="M106 132Q487 20 912 128V1384Q466 1282 129 1383Q110 1389 106 1408Z" />
     <path id="leaf-edge" d="M114 1427Q115 1411 132 1406Q450 1303 912 1405" />
-    <filter
-      id="grain"
-      color-interpolation-filters="sRGB"
-      x="-0.0018610422"
-      y="-0.0011234303"
-      width="1.0037221"
-      height="1.0022477">
-      <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="3" stitchTiles="stitch" />
-      <feColorMatrix type="saturate" values="0" />
-      <feComposite in2="SourceGraphic" operator="in" />
-    </filter>
   </defs>
   <path
     id="cover-shadow"
@@ -49,13 +38,6 @@
    
     style="stroke:#242015;stroke-width:3;stroke-linejoin:round" />
   <use href="#paper" fill="#fbf7e7" style="stroke:#242015;stroke-width:3;stroke-linejoin:round" />
-  <use
-    href="#paper"
-    fill="#fbf7e7"
-    filter="url(#grain)"
-    opacity="0.14"
-    style="mix-blend-mode:multiply;stroke:#242015;stroke-width:3;stroke-linejoin:round"
-    />
   <path
     d="M 115,142 V 1378"
     fill="none"
