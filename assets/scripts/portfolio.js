@@ -6,7 +6,6 @@ const viewport = document.querySelector('.portfolio-view');
 const scrollRun = document.querySelector('.project-scroll');
 const projectsPanel = document.querySelector('#projects-panel');
 const illustrationsPanel = document.querySelector('#illustrations-panel');
-const aboutPanel = document.querySelector('#about-panel');
 let previewsEnabled = !reducedMotion.matches;
 let activeDeck;
 let projectDeck;
@@ -203,14 +202,15 @@ function layoutScroll() {
 
 function showSection() {
   const route = location.hash;
+  if (route === '#about') {
+    location.replace('about.html');
+    return;
+  }
   const previousDeck = activeDeck;
-  const about = route === '#about';
   const gallery = route === '#illustrations';
-  projectsPanel.hidden = about || gallery;
+  projectsPanel.hidden = gallery;
   illustrationsPanel.hidden = !gallery;
-  aboutPanel.hidden = !about;
-  if (about) activeDeck = undefined;
-  else if (gallery) activeDeck = illustrationDeck ??= mountDeck(illustrationsPanel, illustrations, 'illustration');
+  if (gallery) activeDeck = illustrationDeck ??= mountDeck(illustrationsPanel, illustrations, 'illustration');
   else activeDeck = projectDeck ??= mountDeck(projectsPanel, [...portfolioProjects.work, ...portfolioProjects['side-project']]);
   layoutScroll();
   if (route === '#side-project' || route === '#work') {

@@ -134,7 +134,7 @@ function House({open}) {
 
   return (
     <>
-      <FolderParts back={houseBack} front={houseFront} amount={open}>
+      <FolderParts back={houseBack} front={houseFront} amount={open} highlightEnd="M107 90 Q110 88 118 88 L226 88">
         <g opacity={details}>
           <path d="M97 84 112 244 71 233Z" fill="#fff8eb" stroke={ink} />
           <path d="m89 154 9 2 1 12-11-2Zm-4 22 15 3 1 13-17-4Z" fill="#ffcf80" stroke={ink} strokeWidth="1.05" />
@@ -151,7 +151,7 @@ function BackFolder({time}) {
   const turnEnd = 1.5;
   const timing = {...clamp, easing: ease};
   const angle = interpolate(time, [folderIdleFrame / folderFps, turnEnd], [0, 90], timing);
-  const swing = interpolate(time, [turnEnd + .12, folderOpenFrame / folderFps], [0, Math.PI / 3], timing);
+  const swing = interpolate(time, [turnEnd + .12, folderOpenFrame / folderFps], [0, 71 * Math.PI / 180], timing);
   const depth = Math.cos(swing);
   const tilt = -.14 * Math.sin(swing);
   // The bottom edge becomes the left hinge after the clockwise turn.
@@ -160,7 +160,20 @@ function BackFolder({time}) {
   return (
     <g transform={`rotate(${angle} 161 181.5)`}>
       <FolderParts front={folderFront} amount={0} frontTransform={frontTransform}>
-        {swing > 0 && <path d={folderFront} fill="#115568" stroke={ink} />}
+        {swing > 0 && (
+          <>
+            <path d={folderFront} fill="#197c92" stroke={ink} />
+            {/* Counter-rotate the approved pose so it stays upright inside the doorway. */}
+            <g transform="rotate(-90 161 181.5)">
+              <g transform="translate(160 179) scale(-1.12 1.13)" fill="#092b3a" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="-2" cy="-44" r="7.2" />
+                <path d="M-4-32Q2-35 6-30L9-2 6 10-6 10-9-1-9-24Q-9-30-4-32Z" />
+                <path d="M-5-27-16-13-18-1 M3-26 12-13 19-7 M-2 4-12 31-22 49 M4 5 10 31 16 51"
+                  fill="none" stroke="#092b3a" strokeWidth="6.5" />
+              </g>
+            </g>
+          </>
+        )}
       </FolderParts>
     </g>
   );

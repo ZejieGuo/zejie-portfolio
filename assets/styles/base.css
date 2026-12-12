@@ -44,3 +44,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-delay: 0ms !important; }
 }
+
+.back-folder {
+  position: fixed;
+  z-index: 2;
+  top: clamp(4px, 1vw, 14px);
+  left: clamp(6px, 1vw, 16px);
+  display: block;
+  width: clamp(56px, 6vw, 82px);
+  aspect-ratio: 320 / 269;
+}
+
+.back-folder .object-player {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.back-folder .object-player:empty {
+  background: url('../about/folder.svg') center / 70% auto no-repeat;
+}

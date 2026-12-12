@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1536">
+  <defs>
+    <path id="paper" d="M106 132Q487 20 912 128V1384Q466 1282 129 1383Q110 1389 106 1408Z" />
+    <path id="leaf-edge" d="M114 1427Q115 1411 132 1406Q450 1303 912 1405" />
+    <filter
+      id="grain"
+      color-interpolation-filters="sRGB"
+      x="-0.0018610422"
+      y="-0.0011234303"
+      width="1.0037221"
+      height="1.0022477">
+      <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComposite in2="SourceGraphic" operator="in" />
+    </filter>
+  </defs>
+  <path
+    id="cover-shadow"
+    fill="#211f0f"
+    d="M104 1400H912V1460H140C120 1460 104 1453 104 1430Z" />
+  <g stroke-width="2.1" style="stroke:#242015;stroke-linejoin:round">
+    <path
+      fill="#81c394"
+      d="M104 132Q487 20 912 128V1460Q500 1356 140 1460C120 1460 104 1453 104 1430Z"
+      />
+    <path
+      fill="#211f0f"
+      d="m 115,1439 q 7,12 25,6 360,-109 772,-10 v 7 q -412,-99 -772,10 -21,6 -25,-13 z"
+      />
+  </g>
+  <path
+    fill="#fff1bb"
+    d="M 106,132 Q 487,20 912,128 v 1292 q -412,-99 -772,10 -33,12 -34,-14 z"
+   
+    style="stroke:#242015;stroke-width:3;stroke-linejoin:round" />
+  <g fill="none" stroke-width="1.7" style="stroke:#242015;stroke-linejoin:round">
+    <path
+     
+      d="M 114.00398,1431.4312 114,1412 c 0.66667,-10.6667 6.66667,-17.6667 18,-21 212,-68.6667 472,-69 780,-1" />
+    <use href="#leaf-edge" transform="translate(0,-8)" />
+    <use href="#leaf-edge" />
+    <path
+     
+      d="m 114,1432.4312 c 0.66667,-10.6667 6.66667,-16.0979 18,-19.4312 212,-68.6667 472,-69 780,-1" />
+  </g>
+  <path
+    fill="#caeaf0"
+    d="m 107,132 c 0,-24 10,-48 27,-63 10,-9.333333 21.66667,-14 35,-14 6.66667,0.666667 12.66667,3.666667 18,9 -18,-4 -32,2 -42,18 -7,11 -11,30 -12,42 z"
+   
+    style="stroke:#242015;stroke-width:3;stroke-linejoin:round" />
+  <use href="#paper" fill="#fbf7e7" style="stroke:#242015;stroke-width:3;stroke-linejoin:round" />
+  <use
+    href="#paper"
+    fill="#fbf7e7"
+    filter="url(#grain)"
+    opacity="0.14"
+    style="mix-blend-mode:multiply;stroke:#242015;stroke-width:3;stroke-linejoin:round"
+    />
+  <path
+    d="M 115,142 V 1378"
+    fill="none"
+    stroke="#fff1bb"
+   
+    style="stroke-width:3;stroke-linejoin:round" />
+  <path
+    fill="#b0dee7"
+    d="m 142,64 c 15,-14 39,-11 52,3 17,17 17,54 12,90 -7,62 -18,109 -22,144 -15,104 -29,212 -38,300 -9,89 -11,171 -4,204 6,74 14,143 22,196 17,98 30,189 19,279 l -6,70 -12,-19 -14,20 c 3,-25 8,-71 12,-101 6,-76 -6,-165 -21,-249 -13,-79 -20,-142 -22,-200 -3,-69 0,-136 4,-200 9,-95 23,-186 36,-301 9,-71 24,-142 19,-192 -2,-20 -11,-50 -37,-44 z"
+   
+    style="stroke:#242015;stroke-width:3;stroke-linejoin:round" />
+</svg>

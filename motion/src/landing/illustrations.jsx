@@ -112,7 +112,7 @@ export function IllustrationFolder({plant, closingFrom}) {
     <FolderCanvas>
       <PaperGrain id={filterId} />
       <WateringCan pose={pose} filter={filter} />
-      <FolderParts front={planterFront} amount={open} filter={filter}>
+      <FolderParts front={planterFront} amount={open} filter={filter} highlightEnd="M57 156 Q60 154 68 154 L256 154">
         <path d="M49 153Q52 145 63 145H259Q268 145 273 153V168H49Z" fill="#12687f" opacity={open * .82} />
         <g filter={filter}>
           {plant === 'grass' && <Grass progress={growth} />}

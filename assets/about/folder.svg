@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="45 115 232 133" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="back" d="M47 130 Q47 117 60 117 L104 117 Q111 117 116 127 Q118 132 127 132 L264 132 Q275 132 275 143 L275 231 Q275 244 262 244 L60 244 Q47 244 47 231 Z"/>
+    <path id="front" d="M47 153 Q47 142 60 142 L263 142 Q275 142 275 154 L275 233 Q275 246 262 246 L60 246 Q47 246 47 233 Z"/>
+    <path id="highlight" d="M57 147 Q60 145 68 145 L256 145"/>
+  </defs>
+  <g stroke="#172e36" stroke-width="1.5">
+    <use href="#back" fill="#008caf"/>
+    <use href="#front" fill="#00add1"/>
+    <use href="#highlight" fill="none" stroke="#9fdfeb" stroke-width=".8"/>
+  </g>
+</svg>

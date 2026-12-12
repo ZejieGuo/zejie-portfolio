@@ -17,14 +17,24 @@ export function morph(from, to, amount) {
   });
 }
 
-export function FolderParts({back = folderBack, front, amount, filter, frontTransform, children}) {
+const folderHighlight = 'M57 147 Q60 145 68 145 L256 145';
+
+export function FolderParts({back = folderBack, front, amount, filter, frontTransform, highlightEnd, children}) {
+  const highlightLength = Math.min(1, (1 - amount) / .25);
   return (
     <>
       <path d={morph(folderBack, back, amount)} fill={deepBlue} stroke={ink} filter={filter} />
       {children}
       <g transform={frontTransform}>
         <path d={morph(folderFront, front, amount)} fill={blue} stroke={ink} filter={filter} />
-        <path d="M57 147q3-2 11-2h188" fill="none" stroke={light} strokeWidth=".8" opacity={1 - amount} />
+        {highlightEnd ? (
+          amount < 1 && (
+            <path d={morph(folderHighlight, highlightEnd, amount)} fill="none" stroke={light} strokeWidth=".8"
+              pathLength="1" strokeDasharray={`${highlightLength} 1`} />
+          )
+        ) : (
+          <path d={folderHighlight} fill="none" stroke={light} strokeWidth=".8" opacity={1 - amount} />
+        )}
       </g>
     </>
   );
