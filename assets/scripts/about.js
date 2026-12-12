@@ -14,7 +14,10 @@ const [backShape, frontShape, highlightShape] = await loadFolderShapes();
 async function loadFolderShapes() {
   if (!CSS.supports('(clip-path: url(#folder-copy-clip)) and (overflow-x: clip)')) return [];
   try {
-    const response = await fetch(new URL('../about/folder.svg', import.meta.url));
+    const scriptUrl = new URL(import.meta.url);
+    const folderUrl = new URL('../about/folder.svg', scriptUrl);
+    folderUrl.search = scriptUrl.search;
+    const response = await fetch(folderUrl);
     if (!response.ok) return [];
     const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
     return ['back', 'front', 'highlight'].map(id => svg.getElementById(id)?.getAttribute('d'));
