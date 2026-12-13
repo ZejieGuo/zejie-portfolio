@@ -6,7 +6,7 @@
 }
 body { isolation: isolate; line-height: 1.6; }
 
-.book-stage{min-height:100svh;display:grid;place-items:center;overflow:hidden}
+.book-stage{min-height:100svh;display:grid;place-items:center;overflow:hidden;padding-top:clamp(48px,7svh,80px)}
 .book{width:min(81.17vw,913px,max(541px,calc((100svh - 24px) * 1.015)));position:relative;container-type:inline-size}
 .book-art{display:block;pointer-events:none;user-select:none}
 .book-art img{display:block;width:100%;height:auto;aspect-ratio:1.123}
